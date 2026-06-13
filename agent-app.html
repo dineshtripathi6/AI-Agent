@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chronic Care Agent - SaaS Platform</title>
+  
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f5f7fa; }
+    
+    .agent-container {
+      width: 100%;
+      height: 100vh;
+      background: white;
+      overflow: auto;
+    }
+    
+    .agent-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .agent-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    
+    .agent-subtitle {
+      font-size: 14px;
+      opacity: 0.95;
+    }
+    
+    .agent-content {
+      padding: 28px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: #2c3e50;
+    }
+    
+    .form-select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e1e8ed;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .btn-analysis {
+      padding: 16px;
+      border: 2px solid #e1e8ed;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .btn-analysis:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+    
+    .btn-analysis.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    
+    .btn-primary {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(102, 126, 234, 0.35);
+    }
+    
+    .btn-primary:disabled {
+      background: #d1d5db;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    
+    .results-card {
+      background: #fff8e1;
+      border: 3px solid #ffc107;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+    
+    .risk-badge {
+      padding: 10px 20px;
+      background: #ffc107;
+      color: white;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      display: inline-block;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ==================== SAAS AGENT COMPONENT ====================
+    const ChronicCareAgentSaaS = ({ apiKey, clientId }) => {
+      const [patients, setPatients] = useState([]);
+      const [selectedPatient, setSelectedPatient] = useState('');
+      const [analysisType, setAnalysisType] = useState(null);
+      const [analyzing, setAnalyzing] = useState(false);
+      const [results, setResults] = useState(null);
+
+      useEffect(() => {
+        // Simulate fetching patients from client's system via API
+        fetchPatientsFromClient();
+      }, []);
+
+      const fetchPatientsFromClient = () => {
+        // In production: Call YOUR backend which queries THEIR database
+        // fetch(`https://api.yourcompany.com/clients/${clientId}/patients`, {
+        //   headers: { 'X-API-Key': apiKey }
+        // })
+        
+        // Demo: Use mock data
+        setPatients([
+          { id: 'P001', name: 'Sarah Mitchell', age: 67, conditions: ['Type 2 Diabetes'] },
+          { id: 'P002', name: 'Robert Johnson', age: 65, conditions: ['COPD'] }
+        ]);
+      };
+
+      const analyzePatient = async () => {
+        setAnalyzing(true);
+        
+        // Simulate YOUR AI analysis service
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // YOUR proprietary analysis (client never sees this code!)
+        setResults({
+          riskLevel: 'HIGH',
+          metric: analysisType,
+          concerns: [
+            `${analysisType} readings elevated 12% above baseline`,
+            'Trending upward over last 14 days'
+          ],
+          recommendations: [
+            'Schedule urgent follow-up within 48 hours',
+            'Review medication compliance',
+            'Increase monitoring frequency'
+          ]
+        });
+        
+        setAnalyzing(false);
+      };
+
+      return (
+        <div className="agent-container">
+          <div className="agent-header">
+            <h1 className="agent-title">🤖 Chronic Care Agent</h1>
+            <p className="agent-subtitle">AI-Powered Patient Analysis • SaaS Platform</p>
+          </div>
+
+          <div className="agent-content">
+            {/* Patient Selection */}
+            <div className="form-group">
+              <label className="form-label">Select Patient:</label>
+              <select 
+                className="form-select"
+                value={selectedPatient}
+                onChange={(e) => setSelectedPatient(e.target.value)}
+              >
+                <option value="">-- Choose a patient --</option>
+                {patients.map(p => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.age}y) - {p.conditions[0]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Analysis Type */}
+            {selectedPatient && (
+              <>
+                <div className="form-group">
+                  <label className="form-label">Analysis Type:</label>
+                  <div className="btn-grid">
+                    {['Glucose', 'Blood Pressure', 'Cardiac', 'Comprehensive'].map(type => (
+                      <button
+                        key={type}
+                        className={`btn-analysis ${analysisType === type ? 'selected' : ''}`}
+                        onClick={() => setAnalysisType(type)}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {analysisType && (
+                  <button
+                    className="btn-primary"
+                    onClick={analyzePatient}
+                    disabled={analyzing}
+                  >
+                    {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
+                  </button>
+                )}
+              </>
+            )}
+
+            {/* Results */}
+            {results && (
+              <div className="results-card">
+                <div className="risk-badge">{results.riskLevel} RISK</div>
+                <h3 style={{ marginBottom: '16px', fontSize: '20px' }}>Analysis Results</h3>
+                
+                <div style={{ fontSize: '15px', lineHeight: '1.8' }}>
+                  <div style={{ marginBottom: '16px' }}>
+                    <strong>Concerns:</strong>
+                    <ul style={{ marginLeft: '24px', marginTop: '8px' }}>
+                      {results.concerns.map((c, i) => <li key={i}>{c}</li>)}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <strong>Recommended Actions:</strong>
+                    <ol style={{ marginLeft: '24px', marginTop: '8px' }}>
+                      {results.recommendations.map((r, i) => <li key={i}>{r}</li>)}
+                    </ol>
+                  </div>
+                </div>
+
+                <div style={{
+                  marginTop: '20px',
+                  padding: '14px',
+                  background: 'white',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  color: #6b7280
+                }}>
+                  <strong>🔒 SaaS Service:</strong> Analysis performed by YourCompany AI Platform
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // Render agent
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<ChronicCareAgentSaaS apiKey="demo_key" clientId="demo_client" />);
+  </script>
+</body>
+</html>

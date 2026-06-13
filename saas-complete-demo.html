@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete SaaS Integration Demo - Working</title>
+  
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+    }
+
+    /* Info Banner */
+    .info-banner {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #78350f;
+      padding: 14px 24px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+    }
+
+    /* EMR Header */
+    .emr-header {
+      background: #2563eb;
+      color: white;
+      padding: 20px 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .emr-header h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .emr-header p {
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    /* Content */
+    .emr-content {
+      max-width: 1400px;
+      margin: 32px auto;
+      padding: 0 32px;
+    }
+
+    .patient-card {
+      background: white;
+      border-radius: 14px;
+      padding: 36px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .patient-name {
+      font-size: 34px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .patient-meta {
+      color: #6b7280;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* AI Agent Button */
+    .ai-agent-section {
+      text-align: center;
+    }
+
+    .ai-agent-trigger {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 4px solid white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s;
+      position: relative;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .ai-agent-trigger::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      opacity: 0;
+      z-index: -1;
+      animation: pulse 2.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+
+    .ai-agent-trigger:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    .ai-agent-icon {
+      font-size: 40px;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.2));
+    }
+
+    .ai-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 4px;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #10b981;
+      color: white;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 8px;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .ai-provider {
+      font-size: 12px;
+      color: #718096;
+    }
+
+    /* Data Sections */
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #111827;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      padding: 18px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border-left: 4px solid #2563eb;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-size: 17px;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .info-value.alert {
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Agent Overlay */
+    .agent-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(5px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+
+    .agent-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .agent-panel {
+      width: 750px;
+      max-height: 92vh;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.4);
+      overflow: hidden;
+      animation: zoomIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .agent-header-panel {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 28px;
+    }
+
+    .agent-close {
+      float: right;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .agent-close:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .agent-body {
+      padding: 28px;
+      max-height: calc(92vh - 120px);
+      overflow-y: auto;
+    }
+
+    .patient-info-box {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .analysis-btn {
+      padding: 18px;
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s;
+      color: #374151;
+    }
+
+    .analysis-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .analysis-btn.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .analyze-button {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+      transition: all 0.2s;
+    }
+
+    .analyze-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
+    }
+
+    .analyze-button:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .results-card {
+      background: linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%);
+      border: 3px solid #eab308;
+      border-radius: 14px;
+      padding: 26px;
+      margin-top: 24px;
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.2);
+    }
+
+    .risk-badge {
+      padding: 12px 24px;
+      background: #eab308;
+      color: white;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      display: inline-block;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+    }
+
+    .risk-badge.critical {
+      background: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <!-- Info Banner -->
+  <div class="info-banner">
+    🎯 <strong>COMPLETE SAAS DEMO:</strong> Client's EMR (blue) + Your SaaS Agent (purple modal) = Working Integration!
+  </div>
+
+  <!-- Client's EMR Interface -->
+  <header class="emr-header">
+    <h1>🏥 HealthCare Plus EMR</h1>
+    <p>Client's On-Premise Medical Records System v4.2</p>
+  </header>
+
+  <div class="emr-content">
+    <div class="patient-card">
+      <div class="patient-header">
+        <div>
+          <h2 class="patient-name">Sarah Mitchell</h2>
+          <div class="patient-meta">
+            <strong>DOB:</strong> 03/15/1957<br/>
+            <strong>Age:</strong> 67 years<br/>
+            <strong>Gender:</strong> Female<br/>
+            <strong>MRN:</strong> EMR-2024-001
+          </div>
+        </div>
+
+        <!-- AI Agent Button -->
+        <div class="ai-agent-section">
+          <button class="ai-agent-trigger" onclick="launchAgent()" title="Launch AI Chronic Care Agent">
+            <div class="ai-agent-icon">🤖</div>
+          </button>
+          <div class="ai-label">
+            Chronic Care Agent
+            <span class="ai-badge">SaaS</span>
+          </div>
+          <div class="ai-provider">Powered by YourCompany</div>
+        </div>
+      </div>
+
+      <!-- Active Conditions -->
+      <div class="section">
+        <h3 class="section-title">
+          <span style="font-size: 22px;">📋</span>
+          Active Conditions
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Primary Diagnosis</div>
+            <div class="info-value">Type 2 Diabetes Mellitus</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Comorbidity</div>
+            <div class="info-value">Essential Hypertension</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Additional</div>
+            <div class="info-value">Obesity (BMI 32.4)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Medications -->
+      <div class="section">
+        <h3 class="section-title">
+          <span style="font-size: 22px;">💊</span>
+          Current Medications
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Metformin</div>
+            <div class="info-value">1000mg BID</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Lisinopril</div>
+            <div class="info-value">10mg Daily</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Atorvastatin</div>
+            <div class="info-value">20mg Daily</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Vitals -->
+      <div class="section">
+        <h3 class="section-title">
+          <span style="font-size: 22px;">📊</span>
+          Recent Vitals (Last Visit: 06/10/2026)
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Glucose (Fasting)</div>
+            <div class="info-value alert">168 mg/dL <span style="font-size: 20px;">⚠️</span></div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Blood Pressure</div>
+            <div class="info-value alert">148/94 mmHg <span style="font-size: 20px;">⚠️</span></div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Weight</div>
+            <div class="info-value">187 lbs</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Heart Rate</div>
+            <div class="info-value">82 bpm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SaaS Agent Overlay -->
+  <div class="agent-overlay" id="agentOverlay" onclick="closeIfClickedOutside(event)">
+    <div class="agent-panel" onclick="event.stopPropagation()">
+      <div class="agent-header-panel">
+        <button class="agent-close" onclick="closeAgent()">✕ Close</button>
+        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">
+          🤖 AI Chronic Care Agent
+        </h2>
+        <p style="font-size: 14px; opacity: 0.95;">
+          SaaS Platform by YourCompany • Enterprise AI Analysis
+        </p>
+      </div>
+
+      <div class="agent-body" id="agentBody">
+        <!-- Populated by React -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SaaS Agent Component -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    const ChronicCareAgent = () => {
+      const [patientName] = useState('Sarah Mitchell');
+      const [analysisType, setAnalysisType] = useState(null);
+      const [analyzing, setAnalyzing] = useState(false);
+      const [results, setResults] = useState(null);
+
+      const analyze = async () => {
+        setAnalyzing(true);
+        
+        // Simulate YOUR proprietary AI service
+        await new Promise(resolve => setTimeout(resolve, 2500));
+        
+        // YOUR analysis logic (client never sees this!)
+        setResults({
+          riskLevel: 'HIGH',
+          metric: analysisType,
+          currentValue: analysisType === 'Glucose' ? 168 : 148,
+          baseline: analysisType === 'Glucose' ? 145 : 135,
+          percentChange: analysisType === 'Glucose' ? 15.9 : 9.6,
+          concerns: [
+            `${analysisType} readings elevated 15.9% above personal baseline`,
+            'Sustained elevation over past 14 days',
+            'Trending upward despite current medication regimen'
+          ],
+          recommendations: [
+            'Schedule urgent follow-up appointment within 48 hours',
+            'Review medication adherence and dosing',
+            'Initiate daily self-monitoring protocol',
+            'Patient education on dietary modifications',
+            'Consider medication adjustment'
+          ],
+          urgency: 'Urgent - contact within 48 hours'
+        });
+        
+        setAnalyzing(false);
+      };
+
+      return (
+        <div>
+          {/* Patient Info */}
+          <div className="patient-info-box">
+            <h3 style={{ fontSize: '17px', fontWeight: '700', marginBottom: '12px' }}>
+              Analyzing Patient: {patientName}
+            </h3>
+            <div style={{ fontSize: '14px', color: '#6b7280', lineHeight: '1.7' }}>
+              <div><strong>Age:</strong> 67 years</div>
+              <div><strong>Conditions:</strong> Type 2 Diabetes, Hypertension, Obesity</div>
+              <div><strong>Data Source:</strong> Client's EMR Database (via FHIR)</div>
+            </div>
+          </div>
+
+          {/* Analysis Type Selection */}
+          <div style={{ marginBottom: '24px' }}>
+            <label style={{ 
+              display: 'block',
+              fontWeight: '700',
+              marginBottom: '14px',
+              fontSize: '16px',
+              color: '#2c3e50'
+            }}>
+              Select Analysis Type:
+            </label>
+            <div className="analysis-grid">
+              {['Glucose Trend', 'Blood Pressure', 'Cardiac Risk', 'Comprehensive'].map(type => (
+                <button
+                  key={type}
+                  className={`analysis-btn ${analysisType === type ? 'selected' : ''}`}
+                  onClick={() => setAnalysisType(type)}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Analyze Button */}
+          {analysisType && !results && (
+            <button
+              className="analyze-button"
+              onClick={analyze}
+              disabled={analyzing}
+            >
+              {analyzing ? '🔄 AI Analysis in Progress...' : '🤖 Analyze Patient with AI'}
+            </button>
+          )}
+
+          {/* Results */}
+          {results && (
+            <div className="results-card">
+              <div className={`risk-badge ${results.riskLevel === 'CRITICAL' ? 'critical' : ''}`}>
+                {results.riskLevel} RISK DETECTED
+              </div>
+
+              <h3 style={{ fontSize: '21px', fontWeight: '700', marginBottom: '18px' }}>
+                AI Analysis Results
+              </h3>
+
+              <div style={{ fontSize: '15px', lineHeight: '1.8', color: '#1f2937' }}>
+                {/* Metrics */}
+                <div style={{
+                  background: 'white',
+                  padding: '16px',
+                  borderRadius: '10px',
+                  marginBottom: '18px'
+                }}>
+                  <strong>📊 Current Status:</strong><br/>
+                  {results.metric}: <strong>{results.currentValue}</strong> (Baseline: {results.baseline})<br/>
+                  Change: <strong style={{ color: '#dc2626' }}>+{results.percentChange}%</strong> above baseline
+                </div>
+
+                {/* Concerns */}
+                <div style={{ marginBottom: '18px' }}>
+                  <strong style={{ fontSize: '16px' }}>⚠️ Clinical Concerns:</strong>
+                  <ul style={{ marginLeft: '24px', marginTop: '10px' }}>
+                    {results.concerns.map((c, i) => (
+                      <li key={i} style={{ marginBottom: '8px' }}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Recommendations */}
+                <div style={{ marginBottom: '18px' }}>
+                  <strong style={{ fontSize: '16px' }}>💊 Recommended Actions:</strong>
+                  <ol style={{ marginLeft: '24px', marginTop: '10px' }}>
+                    {results.recommendations.map((r, i) => (
+                      <li key={i} style={{ marginBottom: '8px' }}>{r}</li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* Urgency */}
+                <div style={{
+                  background: 'white',
+                  padding: '16px',
+                  borderRadius: '10px',
+                  fontWeight: '700',
+                  color: '#dc2626',
+                  border: '2px solid #fca5a5'
+                }}>
+                  ⏱️ <strong>Urgency:</strong> {results.urgency}
+                </div>
+
+                {/* SaaS Badge */}
+                <div style={{
+                  marginTop: '20px',
+                  padding: '16px',
+                  background: 'white',
+                  borderRadius: '10px',
+                  fontSize: '13px',
+                  color: #6b7280',
+                  border: '2px solid #667eea'
+                }}>
+                  <strong style={{ color: '#667eea' }}>🔒 SaaS Service:</strong><br/>
+                  Analysis performed by YourCompany AI Platform<br/>
+                  <span style={{ fontSize: '12px' }}>Client: HealthCare Plus • API Key: ****abc123</span>
+                </div>
+              </div>
+
+              {/* New Analysis Button */}
+              <button
+                onClick={() => {
+                  setResults(null);
+                  setAnalysisType(null);
+                }}
+                style={{
+                  marginTop: '20px',
+                  padding: '14px 28px',
+                  background: 'white',
+                  border: '2px solid #667eea',
+                  color: '#667eea',
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  fontWeight: '700',
+                  fontSize: '15px'
+                }}
+              >
+                ← Run New Analysis
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // Global functions
+    function launchAgent() {
+      document.getElementById('agentOverlay').classList.add('active');
+      
+      // Render React component
+      const root = ReactDOM.createRoot(document.getElementById('agentBody'));
+      root.render(<ChronicCareAgent />);
+    }
+
+    function closeAgent() {
+      document.getElementById('agentOverlay').classList.remove('active');
+      document.getElementById('agentBody').innerHTML = '';
+    }
+
+    function closeIfClickedOutside(event) {
+      if (event.target.id === 'agentOverlay') {
+        closeAgent();
+      }
+    }
+  </script>
+
+  <!-- Demo Instructions -->
+  <div style="
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    max-width: 380px;
+    border: 3px solid #10b981;
+  ">
+    <h4 style="margin-bottom: 14px; color: #065f46; font-size: 17px;">
+      ✅ Complete Integration Demo
+    </h4>
+    <div style="font-size: 14px; line-height: 1.8; color: #374151;">
+      <strong>Try this:</strong><br/>
+      1. Click the animated 🤖 avatar (top-right)<br/>
+      2. Agent modal opens (YOUR SaaS service)<br/>
+      3. Select "Glucose Trend" or "Blood Pressure"<br/>
+      4. Click "Analyze Patient with AI"<br/>
+      5. See HIGH RISK alert with recommendations!<br/><br/>
+      
+      <strong style="color: #065f46;">This shows:</strong><br/>
+      • Client's EMR (blue)<br/>
+      • Your agent (purple modal)<br/>
+      • Complete SaaS integration<br/>
+      • Production-ready workflow
+    </div>
+  </div>
+</body>
+</html>

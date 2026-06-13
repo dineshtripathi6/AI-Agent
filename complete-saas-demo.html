@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client EMR System - Complete Demo with Database</title>
+  
+  <!-- React for Chronic Care Agent -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+    }
+
+    /* EMR Header */
+    .emr-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      color: white;
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .emr-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .emr-nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    .emr-nav a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .emr-nav a:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Layout */
+    .emr-layout {
+      display: flex;
+      min-height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 280px;
+      background: white;
+      border-right: 1px solid #e5e7eb;
+      padding: 24px;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+    }
+
+    /* Patient Card */
+    .patient-card {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 24px;
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .patient-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+
+    .patient-meta {
+      color: #6b7280;
+      font-size: 14px;
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Patient List */
+    .patient-list {
+      list-style: none;
+    }
+
+    .patient-list-item {
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    .patient-list-item:hover {
+      background: #eff6ff;
+      border-left-color: #3b82f6;
+    }
+
+    .patient-list-item.active {
+      background: #dbeafe;
+      border-left-color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      background: #f9fafb;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: #6b7280;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 14px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       🎯 SAAS INTEGRATION: AI AGENT STYLES
+       (This is what YOU provide as CSS)
+       ═══════════════════════════════════════════════════════ */
+    
+    .ai-agent-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-agent-trigger {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 3px solid white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+      transition: all 0.3s;
+      outline: none;
+      position: relative;
+    }
+
+    .ai-agent-trigger::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      opacity: 0;
+      z-index: -1;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.15); }
+    }
+
+    .ai-agent-trigger:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 28px rgba(102, 126, 234, 0.4);
+    }
+
+    .ai-agent-icon {
+      font-size: 32px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+    }
+
+    .ai-badge {
+      padding: 3px 10px;
+      background: #10b981;
+      color: white;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+    }
+
+    .agent-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 99999;
+      display: none;
+      animation: fadeIn 0.3s;
+    }
+
+    .agent-overlay.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .agent-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 700px;
+      height: 100vh;
+      background: white;
+      box-shadow: -6px 0 40px rgba(0,0,0,0.3);
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    /* Banner */
+    .saas-banner {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #78350f;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+    }
+
+    .saas-banner strong {
+      color: #451a03;
+    }
+  </style>
+</head>
+<body>
+  <!-- SaaS Model Banner -->
+  <div class="saas-banner">
+    🎯 <strong>SAAS MODEL DEMO:</strong> This is the CLIENT's EMR (on-premise). The AI Agent is YOUR SaaS service (you host it, they pay monthly).
+  </div>
+
+  <!-- EMR Header -->
+  <header class="emr-header">
+    <div class="emr-logo">
+      <span style="font-size: 28px;">🏥</span>
+      <span>MedCare EMR v3.2</span>
+      <span style="padding: 4px 10px; background: rgba(255,255,255,0.2); border-radius: 6px; font-size: 12px;">Client's System</span>
+    </div>
+    <nav class="emr-nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#patients">Patients</a>
+      <a href="#appointments">Appointments</a>
+      <a href="#billing">Billing</a>
+    </nav>
+  </header>
+
+  <div class="emr-layout">
+    <!-- Sidebar - Patient List -->
+    <aside class="sidebar">
+      <div style="margin-bottom: 16px;">
+        <h3 style="font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 12px; text-transform: uppercase;">
+          Active Patients
+        </h3>
+        <button class="btn btn-primary" onclick="showAddPatient()" style="width: 100%; font-size: 14px;">
+          + Add New Patient
+        </button>
+      </div>
+      
+      <ul class="patient-list" id="patientList">
+        <!-- Populated by JavaScript -->
+      </ul>
+
+      <div style="margin-top: 24px; padding: 16px; background: #eff6ff; border-radius: 8px; border: 1px solid #93c5fd;">
+        <div style="font-size: 13px; color: #1e40af; line-height: 1.6;">
+          <strong>📊 Database Info:</strong><br/>
+          Using browser localStorage<br/>
+          <span style="font-size: 12px; opacity: 0.8;">Simulates real database</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content - Patient Details -->
+    <main class="main-content">
+      <div id="mainContent">
+        <!-- Content populated by JavaScript -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Agent Overlay -->
+  <div class="agent-overlay" id="agentOverlay">
+    <div class="agent-panel" id="agentPanel"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CLIENT'S EMR SYSTEM (Database + Patient Management)
+       ═══════════════════════════════════════════════════════ -->
+  
+  <script>
+    // ==================== CLIENT'S DATABASE (localStorage) ====================
+    class EMRDatabase {
+      constructor() {
+        this.initializeDatabase();
+      }
+
+      initializeDatabase() {
+        if (!localStorage.getItem('emr_patients')) {
+          // Initialize with sample patients
+          const samplePatients = [
+            {
+              id: 'P001',
+              name: 'Sarah Mitchell',
+              dob: '1957-03-15',
+              gender: 'Female',
+              mrn: 'MRN-001',
+              conditions: ['Type 2 Diabetes', 'Hypertension'],
+              medications: ['Metformin 1000mg BID', 'Lisinopril 10mg Daily'],
+              lastVisit: '2026-06-10'
+            },
+            {
+              id: 'P002',
+              name: 'Robert Johnson',
+              dob: '1962-11-22',
+              gender: 'Male',
+              mrn: 'MRN-002',
+              conditions: ['COPD', 'Hypertension'],
+              medications: ['Albuterol Inhaler', 'Amlodipine 5mg Daily'],
+              lastVisit: '2026-06-08'
+            }
+          ];
+
+          localStorage.setItem('emr_patients', JSON.stringify(samplePatients));
+          
+          // Initialize vitals
+          this.initializeVitals();
+        }
+      }
+
+      initializeVitals() {
+        const vitals = [];
+        const today = new Date();
+        
+        // Generate 30 days of vitals for each patient
+        ['P001', 'P002'].forEach(patientId => {
+          for (let i = 30; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            
+            vitals.push({
+              id: `V${Date.now()}_${i}_${patientId}`,
+              patientId: patientId,
+              date: date.toISOString(),
+              type: 'glucose',
+              value: patientId === 'P001' ? 140 + i * 0.8 + (Math.random() * 10 - 5) : null,
+              unit: 'mg/dL'
+            });
+
+            vitals.push({
+              id: `V${Date.now()}_${i}_${patientId}_bp`,
+              patientId: patientId,
+              date: date.toISOString(),
+              type: 'blood_pressure',
+              systolic: patientId === 'P001' ? 135 + i * 0.3 + (Math.random() * 8 - 4) : 145 + (Math.random() * 10 - 5),
+              diastolic: patientId === 'P001' ? 85 + (Math.random() * 6 - 3) : 90 + (Math.random() * 6 - 3),
+              unit: 'mmHg'
+            });
+          }
+        });
+
+        localStorage.setItem('emr_vitals', JSON.stringify(vitals));
+      }
+
+      getAllPatients() {
+        return JSON.parse(localStorage.getItem('emr_patients') || '[]');
+      }
+
+      getPatient(id) {
+        const patients = this.getAllPatients();
+        return patients.find(p => p.id === id);
+      }
+
+      getPatientVitals(patientId) {
+        const vitals = JSON.parse(localStorage.getItem('emr_vitals') || '[]');
+        return vitals.filter(v => v.patientId === patientId);
+      }
+
+      addPatient(patient) {
+        const patients = this.getAllPatients();
+        patient.id = 'P' + String(patients.length + 1).padStart(3, '0');
+        patient.mrn = 'MRN-' + String(patients.length + 1).padStart(3, '0');
+        patients.push(patient);
+        localStorage.setItem('emr_patients', JSON.stringify(patients));
+        return patient;
+      }
+
+      saveVital(vital) {
+        const vitals = JSON.parse(localStorage.getItem('emr_vitals') || '[]');
+        vital.id = 'V' + Date.now();
+        vital.date = new Date().toISOString();
+        vitals.push(vital);
+        localStorage.setItem('emr_vitals', JSON.stringify(vitals));
+        return vital;
+      }
+    }
+
+    // Initialize database
+    const db = new EMRDatabase();
+
+    // ==================== CLIENT'S EMR UI ====================
+    let currentPatientId = null;
+
+    function loadPatientList() {
+      const patients = db.getAllPatients();
+      const listEl = document.getElementById('patientList');
+      
+      listEl.innerHTML = patients.map(p => `
+        <li class="patient-list-item ${p.id === currentPatientId ? 'active' : ''}" 
+            onclick="selectPatient('${p.id}')">
+          <div style="font-weight: 600; margin-bottom: 4px;">${p.name}</div>
+          <div style="font-size: 12px; color: #6b7280;">${p.mrn} • ${calculateAge(p.dob)}y</div>
+        </li>
+      `).join('');
+    }
+
+    function calculateAge(dob) {
+      const today = new Date();
+      const birthDate = new Date(dob);
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+      return age;
+    }
+
+    function selectPatient(patientId) {
+      currentPatientId = patientId;
+      loadPatientList(); // Refresh to show active
+      showPatientDetails(patientId);
+    }
+
+    function showPatientDetails(patientId) {
+      const patient = db.getPatient(patientId);
+      const vitals = db.getPatientVitals(patientId);
+      
+      const recentVitals = vitals.slice(-5).reverse();
+      
+      document.getElementById('mainContent').innerHTML = `
+        <div class="patient-card">
+          <div class="patient-header">
+            <div>
+              <h1 class="patient-name">${patient.name}</h1>
+              <div class="patient-meta">
+                <span><strong>DOB:</strong> ${new Date(patient.dob).toLocaleDateString()}</span>
+                <span>•</span>
+                <span><strong>Age:</strong> ${calculateAge(patient.dob)}y</span>
+                <span>•</span>
+                <span><strong>Gender:</strong> ${patient.gender}</span>
+                <span>•</span>
+                <span><strong>MRN:</strong> ${patient.mrn}</span>
+              </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════
+                 🎯 SAAS INTEGRATION: AI AGENT ICON
+                 (This is YOUR SaaS service embedded)
+                 ═══════════════════════════════════════════ -->
+            <div class="ai-agent-container">
+              <button class="ai-agent-trigger" onclick="launchChronicCareAgent('${patient.id}')" title="Launch AI Chronic Care Agent">
+                <div class="ai-agent-icon">🤖</div>
+              </button>
+              <div>
+                <div style="font-size: 15px; font-weight: 700; color: #2c3e50;">
+                  Chronic Care Agent
+                  <span class="ai-badge">SAAS</span>
+                </div>
+                <div style="font-size: 12px; color: #718096;">Powered by YourCompany</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conditions -->
+          <div class="section">
+            <h2 class="section-title">
+              <span>📋</span> Active Conditions
+            </h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              ${patient.conditions.map(c => `
+                <span style="padding: 8px 16px; background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; font-weight: 600; color: #92400e; font-size: 14px;">
+                  ${c}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Medications -->
+          <div class="section">
+            <h2 class="section-title">
+              <span>💊</span> Current Medications
+            </h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Medication</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${patient.medications.map(m => `
+                  <tr>
+                    <td><strong>${m}</strong></td>
+                    <td><span style="color: #10b981;">● Active</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Recent Vitals -->
+          <div class="section">
+            <h2 class="section-title">
+              <span>📊</span> Recent Vitals (Last 5 Readings)
+            </h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Trend</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${recentVitals.filter(v => v.value || v.systolic).map(v => `
+                  <tr>
+                    <td>${new Date(v.date).toLocaleDateString()}</td>
+                    <td>${v.type.replace('_', ' ').toUpperCase()}</td>
+                    <td style="font-weight: 600; color: #3b82f6;">
+                      ${v.type === 'blood_pressure' 
+                        ? Math.round(v.systolic) + '/' + Math.round(v.diastolic) 
+                        : Math.round(v.value)} ${v.unit}
+                    </td>
+                    <td>${v.value > 160 || v.systolic > 140 ? '📈 High' : '✓ Normal'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 24px; padding: 20px; background: #ecfdf5; border-radius: 12px; border-left: 4px solid #10b981;">
+            <strong style="color: #065f46;">✅ This is the CLIENT's EMR</strong><br/>
+            <span style="font-size: 14px; color: #047857;">
+              • They manage patients and vitals<br/>
+              • Their database stores all data<br/>
+              • They added ONLY the AI agent icon (above)<br/>
+              • The agent is YOUR SaaS service (they pay you monthly)
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function showAddPatient() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="patient-card">
+          <h2 style="margin-bottom: 24px;">Add New Patient</h2>
+          <form onsubmit="saveNewPatient(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="patientName" required>
+            </div>
+            <div class="form-group">
+              <label>Date of Birth</label>
+              <input type="date" id="patientDOB" required>
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="patientGender">
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Conditions (comma-separated)</label>
+              <input type="text" id="patientConditions" placeholder="e.g., Diabetes, Hypertension">
+            </div>
+            <div class="form-group">
+              <label>Medications (comma-separated)</label>
+              <input type="text" id="patientMeds" placeholder="e.g., Metformin 500mg, Lisinopril 10mg">
+            </div>
+            <button type="submit" class="btn btn-success">Save Patient</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveNewPatient(e) {
+      e.preventDefault();
+      
+      const patient = {
+        name: document.getElementById('patientName').value,
+        dob: document.getElementById('patientDOB').value,
+        gender: document.getElementById('patientGender').value,
+        conditions: document.getElementById('patientConditions').value.split(',').map(s => s.trim()).filter(s => s),
+        medications: document.getElementById('patientMeds').value.split(',').map(s => s.trim()).filter(s => s),
+        lastVisit: new Date().toISOString().split('T')[0]
+      };
+
+      const saved = db.addPatient(patient);
+      alert('Patient added successfully!');
+      selectPatient(saved.id);
+      loadPatientList();
+    }
+
+    // Initialize
+    loadPatientList();
+    if (db.getAllPatients().length > 0) {
+      selectPatient(db.getAllPatients()[0].id);
+    }
+  </script>
+
+  <!-- ═══════════════════════════════════════════════════════
+       🎯 YOUR SAAS SERVICE: CHRONIC CARE AGENT
+       (This code is YOURS - minified in production)
+       ═══════════════════════════════════════════════════════ -->
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // YOUR PROPRIETARY CHRONIC CARE AGENT
+    // In production, this is minified/obfuscated at: cdn.yourcompany.com/agent.min.js
+    const ChronicCareAgentSaaS = ({ clientApiKey, patientId, onClose }) => {
+      const [patient, setPatient] = useState(null);
+      const [vitals, setVitals] = useState([]);
+      const [analysisType, setAnalysisType] = useState(null);
+      const [analysis, setAnalysis] = useState(null);
+      const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+      useEffect(() => {
+        // Fetch patient data from CLIENT's database
+        fetchPatientData();
+      }, [patientId]);
+
+      const fetchPatientData = () => {
+        // In production: This calls YOUR backend API
+        // YOUR backend then queries THEIR database via FHIR or secure connection
+        
+        // For demo: Read from their localStorage
+        const patients = JSON.parse(localStorage.getItem('emr_patients') || '[]');
+        const vitalsData = JSON.parse(localStorage.getItem('emr_vitals') || '[]');
+        
+        const patientData = patients.find(p => p.id === patientId);
+        const patientVitals = vitalsData.filter(v => v.patientId === patientId);
+        
+        setPatient(patientData);
+        setVitals(patientVitals);
+      };
+
+      const analyze = async () => {
+        setIsAnalyzing(true);
+        
+        // Simulate calling YOUR backend API
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // YOUR PROPRIETARY ANALYSIS LOGIC (they never see this!)
+        const relevantVitals = vitals.filter(v => {
+          if (analysisType === 'glucose') return v.type === 'glucose' && v.value;
+          if (analysisType === 'blood_pressure') return v.type === 'blood_pressure';
+          return v.value || v.systolic;
+        });
+
+        const recentValues = relevantVitals.slice(-7);
+        const avgValue = analysisType === 'glucose' 
+          ? recentValues.reduce((sum, v) => sum + v.value, 0) / recentValues.length
+          : recentValues.reduce((sum, v) => sum + v.systolic, 0) / recentValues.length;
+
+        const baseline = analysisType === 'glucose' ? 145 : 135;
+        const percentChange = ((avgValue - baseline) / baseline) * 100;
+
+        let riskLevel = percentChange > 15 ? 'CRITICAL' : percentChange > 8 ? 'HIGH' : 'MODERATE';
+
+        setAnalysis({
+          riskLevel,
+          metric: analysisType,
+          currentValue: Math.round(avgValue),
+          baseline: baseline,
+          percentChange: Math.round(percentChange * 10) / 10,
+          concerns: [
+            `${analysisType} elevated ${Math.round(percentChange)}% above baseline`,
+            `Current average: ${Math.round(avgValue)}, Target: <${baseline}`
+          ],
+          recommendations: [
+            'Review medication adherence',
+            'Schedule follow-up within 48-72 hours',
+            'Increase monitoring frequency',
+            'Patient education on lifestyle modifications'
+          ]
+        });
+
+        setIsAnalyzing(false);
+      };
+
+      return (
+        <div style={{ height: '100vh', background: 'white', overflow: 'auto' }}>
+          {/* SaaS Branding Header */}
+          <div style={{
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            color: 'white',
+            padding: '28px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '32px' }}>🤖</span>
+                  <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '700' }}>
+                    Chronic Care Agent
+                  </h2>
+                  <span style={{
+                    padding: '4px 12px',
+                    background: 'rgba(255,255,255,0.25)',
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    textTransform: 'uppercase'
+                  }}>SAAS</span>
+                </div>
+                <p style={{ margin: 0, fontSize: '14px', opacity: 0.95 }}>
+                  Powered by YourCompany.com • Enterprise AI Platform
+                </p>
+              </div>
+              <button onClick={onClose} style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: 'none',
+                color: 'white',
+                padding: '12px 24px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '15px',
+                fontWeight: '600'
+              }}>
+                ✕ Close
+              </button>
+            </div>
+          </div>
+
+          <div style={{ padding: '28px' }}>
+            {/* Patient Info */}
+            {patient && (
+              <div style={{
+                background: '#f9fafb',
+                borderRadius: '12px',
+                padding: '20px',
+                marginBottom: '24px',
+                border: '1px solid #e5e7eb'
+              }}>
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '17px', fontWeight: '600' }}>
+                  Analyzing: {patient.name}
+                </h3>
+                <div style={{ fontSize: '14px', color: '#6b7280', lineHeight: '1.7' }}>
+                  <div>Age: {calculateAge(patient.dob)}y • {patient.gender}</div>
+                  <div>Conditions: {patient.conditions.join(', ')}</div>
+                  <div>Data Points: {vitals.length} vitals in last 30 days</div>
+                </div>
+              </div>
+            )}
+
+            {/* Analysis Type Selection */}
+            <div style={{ marginBottom: '24px' }}>
+              <label style={{ display: 'block', fontWeight: '600', marginBottom: '12px', fontSize: '15px' }}>
+                Select Analysis Type:
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '14px' }}>
+                {['glucose', 'blood_pressure', 'comprehensive'].map(type => (
+                  <button
+                    key={type}
+                    onClick={() => setAnalysisType(type)}
+                    style={{
+                      padding: '16px',
+                      background: analysisType === type ? '#667eea' : 'white',
+                      color: analysisType === type ? 'white' : '#374151',
+                      border: `2px solid ${analysisType === type ? '#667eea' : '#e5e7eb'}`,
+                      borderRadius: '10px',
+                      cursor: 'pointer',
+                      fontSize: '15px',
+                      fontWeight: '600',
+                      transition: 'all 0.2s',
+                      textTransform: 'capitalize'
+                    }}
+                  >
+                    {type.replace('_', ' ')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Analyze Button */}
+            {analysisType && !analysis && (
+              <button onClick={analyze} disabled={isAnalyzing} style={{
+                width: '100%',
+                padding: '18px',
+                background: isAnalyzing ? '#d1d5db' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '10px',
+                fontSize: '17px',
+                fontWeight: '700',
+                cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+                boxShadow: isAnalyzing ? 'none' : '0 4px 14px rgba(102, 126, 234, 0.35)',
+                marginBottom: '24px'
+              }}>
+                {isAnalyzing ? '🔄 Analyzing with AI...' : '🤖 Analyze Patient'}
+              </button>
+            )}
+
+            {/* Analysis Results */}
+            {analysis && (
+              <div style={{
+                background: analysis.riskLevel === 'CRITICAL' ? '#fef2f2' : '#fef9c3',
+                border: `3px solid ${analysis.riskLevel === 'CRITICAL' ? '#dc2626' : '#eab308'}`,
+                borderRadius: '14px',
+                padding: '24px',
+                marginBottom: '24px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
+                  <span style={{
+                    padding: '10px 20px',
+                    background: analysis.riskLevel === 'CRITICAL' ? '#dc2626' : '#eab308',
+                    color: 'white',
+                    borderRadius: '10px',
+                    fontSize: '16px',
+                    fontWeight: '700',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+                  }}>
+                    {analysis.riskLevel} RISK
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: '20px', fontWeight: '700' }}>
+                    AI Analysis Results
+                  </h3>
+                </div>
+
+                <div style={{ fontSize: '15px', lineHeight: '1.8', color: '#1f2937' }}>
+                  <div style={{ marginBottom: '16px', padding: '14px', background: 'white', borderRadius: '8px' }}>
+                    <strong>📊 Current Status:</strong><br/>
+                    {analysis.metric}: {analysis.currentValue} (Baseline: {analysis.baseline})<br/>
+                    Change: {analysis.percentChange > 0 ? '+' : ''}{analysis.percentChange}% from baseline
+                  </div>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <strong>⚠️ Concerns Identified:</strong>
+                    <ul style={{ margin: '10px 0 0 24px' }}>
+                      {analysis.concerns.map((c, i) => <li key={i} style={{ marginBottom: '6px' }}>{c}</li>)}
+                    </ul>
+                  </div>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <strong>💊 Recommended Actions:</strong>
+                    <ol style={{ margin: '10px 0 0 24px' }}>
+                      {analysis.recommendations.map((r, i) => <li key={i} style={{ marginBottom: '6px' }}>{r}</li>)}
+                    </ol>
+                  </div>
+
+                  <div style={{
+                    marginTop: '20px',
+                    padding: '16px',
+                    background: 'white',
+                    borderRadius: '10px',
+                    border: '2px solid #667eea'
+                  }}>
+                    <strong style={{ color: '#667eea' }}>🔒 SAAS Model:</strong><br/>
+                    <span style={{ fontSize: '13px', color: '#6b7280' }}>
+                      This analysis was performed by YourCompany's AI service.<br/>
+                      Client pays monthly, you keep the code and IP.
+                    </span>
+                  </div>
+                </div>
+
+                <button onClick={() => setAnalysis(null)} style={{
+                  marginTop: '16px',
+                  padding: '12px 24px',
+                  background: 'white',
+                  border: '2px solid #667eea',
+                  color: '#667eea',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  fontSize: '14px'
+                }}>
+                  Run New Analysis
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // ==================== SAAS LAUNCH FUNCTION ====================
+    // This is what CLIENT adds to their EMR (minimal code)
+    function launchChronicCareAgent(patientId) {
+      const overlay = document.getElementById('agentOverlay');
+      const panel = document.getElementById('agentPanel');
+      
+      overlay.classList.add('active');
+      
+      // Render YOUR SaaS agent
+      const root = ReactDOM.createRoot(panel);
+      root.render(
+        <ChronicCareAgentSaaS
+          clientApiKey="client_demo_abc123"
+          patientId={patientId}
+          onClose={() => {
+            overlay.classList.remove('active');
+            panel.innerHTML = '';
+          }}
+        />
+      );
+    }
+
+    // Close on overlay click
+    document.getElementById('agentOverlay').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+      }
+    });
+  </script>
+
+  <!-- Instructions Panel -->
+  <div style="position: fixed; bottom: 20px; right: 20px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); max-width: 400px; z-index: 1000;">
+    <h3 style="margin: 0 0 12px 0; color: #1e3a8a; font-size: 16px;">
+      🎯 Complete SaaS Demo
+    </h3>
+    <div style="font-size: 13px; line-height: 1.7; color: #374151;">
+      <strong>What you're seeing:</strong><br/>
+      • Client's EMR with real database (localStorage)<br/>
+      • Patient management (add, view, track vitals)<br/>
+      • AI Agent integrated (SaaS model)<br/><br/>
+      
+      <strong>Try this:</strong><br/>
+      1. Select a patient (left sidebar)<br/>
+      2. Click 🤖 AI avatar (top-right)<br/>
+      3. Select analysis type<br/>
+      4. Click "Analyze"<br/>
+      5. See YOUR SaaS service analyze THEIR data!
+    </div>
+  </div>
+</body>
+</html>

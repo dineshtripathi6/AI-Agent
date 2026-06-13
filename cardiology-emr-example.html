@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardiology EMR - With AI Agent</title>
+  
+  <!-- ✅ STEP 1: Add React libraries (paste at top of <head>) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    /* ═══════════════════════════════════════
+       YOUR EMR'S EXISTING STYLES
+       ═══════════════════════════════════════ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: #c41e3a;
+      color: white;
+      padding: 20px;
+      border-radius: 8px 8px 0 0;
+    }
+    .patient-card {
+      background: white;
+      padding: 30px;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .section {
+      margin-bottom: 25px;
+    }
+    .section h3 {
+      color: #c41e3a;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+    .section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .section li {
+      padding: 10px;
+      background: #f9fafb;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border-left: 3px solid #c41e3a;
+    }
+
+    /* ═══════════════════════════════════════
+       ✅ STEP 2: ADD AI AGENT CSS
+       (Copy this entire section)
+       ═══════════════════════════════════════ */
+    
+    .ai-agent-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .ai-agent-trigger {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 3px solid white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+      transition: all 0.3s;
+      outline: none;
+    }
+    
+    .ai-agent-trigger:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+    }
+    
+    .ai-agent-icon {
+      font-size: 28px;
+    }
+    
+    .ai-agent-label-main {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .ai-agent-label-sub {
+      font-size: 12px;
+      color: #718096;
+    }
+    
+    .ai-badge-live {
+      padding: 2px 8px;
+      background: #10b981;
+      color: white;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .agent-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+    }
+    
+    .agent-overlay.active {
+      display: block;
+    }
+    
+    .agent-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 650px;
+      height: 100vh;
+      background: white;
+      box-shadow: -4px 0 32px rgba(0,0,0,0.2);
+      animation: slideIn 0.4s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    
+    /* ═══════════════════════════════════════
+       END OF AI AGENT CSS
+       ═══════════════════════════════════════ */
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 style="font-size: 28px;">🫀 Cardiology Associates EMR</h1>
+      <p style="opacity: 0.9; margin-top: 5px;">Advanced Cardiac Care Center</p>
+    </div>
+    
+    <div class="patient-card">
+      
+      <!-- ═══════════════════════════════════════
+           YOUR EMR'S PATIENT HEADER
+           ═══════════════════════════════════════ -->
+      <div class="patient-header">
+        <!-- LEFT: Patient info -->
+        <div>
+          <h2 style="font-size: 28px; color: #111827; margin-bottom: 8px;">John Doe</h2>
+          <p style="color: #6b7280; font-size: 14px;">
+            <strong>DOB:</strong> 05/12/1958 • 
+            <strong>Age:</strong> 68y • 
+            <strong>Gender:</strong> Male • 
+            <strong>MRN:</strong> CARD-12345
+          </p>
+        </div>
+        
+        <!-- ═══════════════════════════════════════
+             ✅ STEP 3: ADD AI AGENT ICON
+             (Copy this <div> to your EMR)
+             ═══════════════════════════════════════ -->
+        <div class="ai-agent-container">
+          <button class="ai-agent-trigger" onclick="launchAgent()" title="Launch AI Agent">
+            <div class="ai-agent-icon">🤖</div>
+          </button>
+          <div>
+            <div class="ai-agent-label-main">
+              Chronic Care Agent
+              <span class="ai-badge-live">AI</span>
+            </div>
+            <div class="ai-agent-label-sub">Click to analyze</div>
+          </div>
+        </div>
+        <!-- ═══════════════════════════════════════
+             END OF AI AGENT ICON
+             ═══════════════════════════════════════ -->
+      </div>
+
+      <!-- Cardiac Conditions -->
+      <div class="section">
+        <h3>🫀 Cardiac Conditions</h3>
+        <ul>
+          <li><strong>Coronary Artery Disease</strong> - Three-vessel disease, s/p CABG 2022</li>
+          <li><strong>Hypertension (Stage 2)</strong> - On dual therapy</li>
+          <li><strong>Hyperlipidemia</strong> - LDL goal <70 mg/dL</li>
+          <li><strong>Heart Failure (HFrEF)</strong> - EF 35%, NYHA Class II</li>
+        </ul>
+      </div>
+
+      <!-- Current Medications -->
+      <div class="section">
+        <h3>💊 Current Cardiac Medications</h3>
+        <ul>
+          <li><strong>Aspirin</strong> 81mg once daily - Antiplatelet</li>
+          <li><strong>Atorvastatin</strong> 80mg once daily - Statin</li>
+          <li><strong>Lisinopril</strong> 20mg once daily - ACE Inhibitor</li>
+          <li><strong>Metoprolol Succinate</strong> 100mg once daily - Beta Blocker</li>
+          <li><strong>Furosemide</strong> 40mg once daily - Diuretic</li>
+        </ul>
+      </div>
+
+      <!-- Recent Cardiac Studies -->
+      <div class="section">
+        <h3>📊 Recent Cardiac Studies</h3>
+        <ul>
+          <li><strong>Echo (05/15/2026):</strong> EF 35%, mild MR, normal RV function</li>
+          <li><strong>Stress Test (04/10/2026):</strong> Negative for ischemia, 7 METS</li>
+          <li><strong>Lipid Panel (06/01/2026):</strong> LDL 85, HDL 42, TG 145</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ✅ STEP 4: ADD AGENT CONTAINER
+       (Add before closing </body>)
+       ═══════════════════════════════════════ -->
+  <div class="agent-overlay" id="agentOverlay">
+    <div class="agent-panel" id="agentPanel"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ✅ STEP 5: ADD LAUNCH JAVASCRIPT
+       (Add before closing </body>)
+       ═══════════════════════════════════════ -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    const AIAgent = ({ onClose }) => {
+      const [analysisType, setAnalysisType] = useState(null);
+      const [results, setResults] = useState(null);
+      const [analyzing, setAnalyzing] = useState(false);
+
+      const analyze = () => {
+        setAnalyzing(true);
+        setTimeout(() => {
+          setResults({
+            risk: 'HIGH',
+            patient: 'John Doe',
+            concerns: [
+              'EF decreased from 40% to 35% (last 6 months)',
+              'Blood pressure trending above target (145/90)',
+              'Weight gain 8 lbs in 2 weeks - possible fluid retention'
+            ],
+            actions: [
+              'Increase Furosemide to 40mg BID',
+              'Schedule urgent cardiology follow-up',
+              'Daily weight monitoring',
+              'Restrict sodium to <2g/day'
+            ],
+            urgency: 'Urgent - within 48 hours'
+          });
+          setAnalyzing(false);
+        }, 2000);
+      };
+
+      return (
+        <div style={{ height: '100vh', background: 'white', overflow: 'auto' }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            color: 'white',
+            padding: '24px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '20px' }}>🤖 AI Chronic Care Agent</h2>
+                <p style={{ margin: '4px 0 0', fontSize: '13px', opacity: 0.9 }}>Cardiac Risk Analysis</p>
+              </div>
+              <button onClick={onClose} style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: 'none',
+                color: 'white',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600'
+              }}>✕ Close</button>
+            </div>
+          </div>
+
+          <div style={{ padding: '24px' }}>
+            <div style={{ marginBottom: '24px' }}>
+              <label style={{ fontWeight: '600', display: 'block', marginBottom: '12px' }}>
+                Select Analysis Type:
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+                {['Cardiac Function', 'Blood Pressure', 'Medication Review', 'Comprehensive'].map(type => (
+                  <button
+                    key={type}
+                    onClick={() => setAnalysisType(type)}
+                    style={{
+                      padding: '14px',
+                      background: analysisType === type ? '#c41e3a' : 'white',
+                      color: analysisType === type ? 'white' : '#333',
+                      border: '2px solid #c41e3a',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      fontSize: '14px'
+                    }}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {analysisType && !results && (
+              <button onClick={analyze} disabled={analyzing} style={{
+                width: '100%',
+                padding: '16px',
+                background: analyzing ? '#ccc' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: analyzing ? 'not-allowed' : 'pointer',
+                marginBottom: '24px'
+              }}>
+                {analyzing ? '🔄 Analyzing...' : '🤖 Analyze Patient'}
+              </button>
+            )}
+
+            {results && (
+              <div style={{
+                background: '#fff5f5',
+                border: '2px solid #dc3545',
+                borderRadius: '12px',
+                padding: '20px',
+                marginBottom: '20px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                  <span style={{
+                    padding: '8px 16px',
+                    background: '#dc3545',
+                    color: 'white',
+                    borderRadius: '8px',
+                    fontWeight: '700',
+                    fontSize: '14px'
+                  }}>{results.risk} RISK</span>
+                  <h3 style={{ margin: 0 }}>Analysis: {results.patient}</h3>
+                </div>
+
+                <div style={{ fontSize: '14px', lineHeight: '1.7' }}>
+                  <div style={{ marginBottom: '16px' }}>
+                    <strong>🚨 Critical Concerns:</strong>
+                    <ul style={{ margin: '8px 0 0 20px' }}>
+                      {results.concerns.map((c, i) => <li key={i} style={{ marginBottom: '6px' }}>{c}</li>)}
+                    </ul>
+                  </div>
+
+                  <div style={{ marginBottom: '16px' }}>
+                    <strong>💊 Recommended Actions:</strong>
+                    <ol style={{ margin: '8px 0 0 20px' }}>
+                      {results.actions.map((a, i) => <li key={i} style={{ marginBottom: '6px' }}>{a}</li>)}
+                    </ol>
+                  </div>
+
+                  <div style={{
+                    padding: '12px',
+                    background: '#fff3cd',
+                    borderRadius: '8px',
+                    fontWeight: '600'
+                  }}>
+                    ⏱️ Urgency: {results.urgency}
+                  </div>
+                </div>
+
+                <button onClick={() => setResults(null)} style={{
+                  marginTop: '16px',
+                  padding: '12px 24px',
+                  background: 'white',
+                  border: '2px solid #667eea',
+                  color: '#667eea',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '600'
+                }}>
+                  Run New Analysis
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // Launch function - called when icon clicked
+    function launchAgent() {
+      const overlay = document.getElementById('agentOverlay');
+      const panel = document.getElementById('agentPanel');
+      
+      overlay.classList.add('active');
+      
+      const root = ReactDOM.createRoot(panel);
+      root.render(<AIAgent onClose={() => overlay.classList.remove('active')} />);
+    }
+  </script>
+  <!-- ═══════════════════════════════════════
+       END OF AI AGENT CODE
+       ═══════════════════════════════════════ -->
+  
+</body>
+</html>

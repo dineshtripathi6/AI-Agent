@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroHealth EMR - Movement Disorders Clinic</title>
+  
+  <!-- React and Babel (for agent component) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    /* ============================================
+       YOUR EMR'S EXISTING STYLES
+       (This is your neurology EMR's current CSS)
+       ============================================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4f8;
+    }
+    
+    /* Neurology EMR Header */
+    .neuro-header {
+      background: linear-gradient(135deg, #0f766e 0%, #0891b2 100%);
+      color: white;
+      padding: 0 32px;
+      height: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .neuro-logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .specialty-badge {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .neuro-nav {
+      display: flex;
+      gap: 40px;
+    }
+    
+    .neuro-nav a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      padding: 10px 0;
+      border-bottom: 3px solid transparent;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    
+    .neuro-nav a:hover {
+      color: white;
+      border-bottom-color: #fbbf24;
+    }
+    
+    /* Layout */
+    .content-layout {
+      display: flex;
+      min-height: calc(100vh - 72px);
+    }
+    
+    .sidebar {
+      width: 260px;
+      background: white;
+      border-right: 2px solid #e5e7eb;
+      padding: 32px 0;
+    }
+    
+    .sidebar h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f766e;
+      text-transform: uppercase;
+      padding: 0 24px;
+      margin-bottom: 20px;
+    }
+    
+    .sidebar nav a {
+      display: block;
+      color: #374151;
+      text-decoration: none;
+      padding: 14px 24px;
+      font-size: 14px;
+      border-left: 4px solid transparent;
+    }
+    
+    .sidebar nav a:hover {
+      background: #f0fdfa;
+      border-left-color: #0891b2;
+      color: #0f766e;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+    }
+    
+    .patient-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    
+    /* Patient Header */
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 40px;
+      padding-bottom: 32px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .patient-info h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+    
+    .patient-meta {
+      color: #6b7280;
+      font-size: 14px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .primary-dx {
+      display: inline-flex;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .primary-dx strong {
+      color: #92400e;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    
+    .primary-dx span {
+      color: #78350f;
+      font-weight: 700;
+    }
+    
+    /* Section styling */
+    .section {
+      margin-bottom: 40px;
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    
+    .diagnosis-list, .med-list, .team-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .item-row {
+      padding: 16px 20px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border-left: 4px solid #0891b2;
+    }
+    
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    
+    .team-card {
+      padding: 20px;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-radius: 12px;
+      border: 2px solid #14b8a6;
+      text-align: center;
+    }
+
+    /* ============================================
+       🎯 INTEGRATION POINT #1: ADD THIS CSS
+       (Copy this entire section to YOUR EMR's CSS file)
+       ============================================ */
+    
+    /* AI Agent Icon Styles - Universal for ANY EMR */
+    .ai-agent-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .ai-agent-trigger {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+      border: 3px solid white;
+      outline: none;
+    }
+    
+    .ai-agent-trigger:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+    }
+    
+    .ai-agent-trigger::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      opacity: 0;
+      z-index: -1;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.1); }
+    }
+    
+    .ai-agent-icon {
+      font-size: 28px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    
+    .ai-agent-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .ai-agent-label-main {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .ai-agent-label-sub {
+      font-size: 12px;
+      color: #718096;
+    }
+    
+    .ai-badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: #10b981;
+      color: white;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .ai-badge-live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+      animation: blink 1.5s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    .agent-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+    }
+    
+    .agent-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 650px;
+      height: 100vh;
+      background: white;
+      box-shadow: -4px 0 32px rgba(0,0,0,0.2);
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    
+    /* ============================================
+       END OF AI AGENT CSS
+       ============================================ */
+  </style>
+</head>
+<body>
+  <!-- Neurology EMR Interface -->
+  <header class="neuro-header">
+    <div class="neuro-logo">
+      <span style="font-size: 32px;">🧠</span>
+      <span>NeuroHealth EMR System</span>
+      <span class="specialty-badge">Movement Disorders Clinic</span>
+    </div>
+    <nav class="neuro-nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#patients">Patients</a>
+      <a href="#assessments">Assessments</a>
+      <a href="#imaging">Imaging</a>
+      <a href="#reports">Reports</a>
+    </nav>
+  </header>
+
+  <div class="content-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>Patient Record</h3>
+      <nav>
+        <a href="#summary">Clinical Summary</a>
+        <a href="#neuro-exam">Neuro Exam</a>
+        <a href="#medications">Medications</a>
+        <a href="#imaging">MRI/CT Scans</a>
+        <a href="#updrs">UPDRS Scores</a>
+        <a href="#therapy">PT/OT Notes</a>
+        <a href="#labs">Lab Results</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="patient-card">
+        
+        <!-- ============================================
+             🎯 INTEGRATION POINT #2: ADD ICON HTML HERE
+             (In YOUR EMR: Find your patient header section)
+             ============================================ -->
+        <div class="patient-header">
+          <!-- LEFT SIDE: Patient Info (Your existing content) -->
+          <div class="patient-info">
+            <h1>Michael Thompson</h1>
+            <div class="patient-meta">
+              <span>DOB: 07/22/1948</span>
+              <span>•</span>
+              <span>Age: 78y</span>
+              <span>•</span>
+              <span>Male</span>
+              <span>•</span>
+              <span>MRN: NEURO-001</span>
+            </div>
+            <div class="primary-dx">
+              <strong>Primary Dx:</strong>
+              <span>Parkinson's Disease</span>
+            </div>
+          </div>
+
+          <!-- 
+            ╔═══════════════════════════════════════════════════╗
+            ║  RIGHT SIDE: ADD AI AGENT ICON HERE              ║
+            ║  Copy this entire <div class="ai-agent-container">║
+            ║  and paste into YOUR EMR's patient header        ║
+            ╚═══════════════════════════════════════════════════╝
+          -->
+          <div class="ai-agent-container">
+            <button 
+              class="ai-agent-trigger"
+              onclick="launchAIAgent()"
+              title="Launch AI Chronic Care Agent"
+            >
+              <div class="ai-agent-icon">🤖</div>
+            </button>
+            <div class="ai-agent-label">
+              <div class="ai-agent-label-main">
+                Chronic Care Agent
+                <span class="ai-badge-live">AI</span>
+              </div>
+              <div class="ai-agent-label-sub">Click to analyze</div>
+            </div>
+          </div>
+          <!-- ╚═══════════ END OF AI AGENT ICON ═══════════╝ -->
+          
+        </div>
+
+        <!-- Active Diagnoses -->
+        <section class="section">
+          <div class="section-header">
+            <span style="font-size: 22px;">🏥</span>
+            <h2>Active Diagnoses</h2>
+          </div>
+          <div class="diagnosis-list">
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Parkinson's Disease</div>
+                <div style="font-size: 12px; color: #6b7280; font-family: monospace;">ICD-10: G20</div>
+              </div>
+              <div style="font-size: 13px; color: #6b7280;">Onset: 2019</div>
+            </div>
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Essential Tremor</div>
+                <div style="font-size: 12px; color: #6b7280; font-family: monospace;">ICD-10: G25.0</div>
+              </div>
+              <div style="font-size: 13px; color: #6b7280;">Onset: 2015</div>
+            </div>
+            <div class="item-row">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Mild Cognitive Impairment</div>
+                <div style="font-size: 12px; color: #6b7280; font-family: monospace;">ICD-10: G31.84</div>
+              </div>
+              <div style="font-size: 13px; color: #6b7280;">Onset: 2022</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Current Medications -->
+        <section class="section">
+          <div class="section-header">
+            <span style="font-size: 22px;">💊</span>
+            <h2>Current Medications</h2>
+          </div>
+          <div class="med-list">
+            <div class="item-row" style="display: flex; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Carbidopa-Levodopa</div>
+                <div style="color: #0891b2; font-weight: 600; font-size: 13px;">25-100mg TID</div>
+              </div>
+              <div style="color: #6b7280; font-size: 13px;">Parkinson's</div>
+            </div>
+            <div class="item-row" style="display: flex; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Rasagiline</div>
+                <div style="color: #0891b2; font-weight: 600; font-size: 13px;">1mg Daily</div>
+              </div>
+              <div style="color: #6b7280; font-size: 13px;">Parkinson's</div>
+            </div>
+            <div class="item-row" style="display: flex; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Propranolol</div>
+                <div style="color: #0891b2; font-weight: 600; font-size: 13px;">40mg BID</div>
+              </div>
+              <div style="color: #6b7280; font-size: 13px;">Essential Tremor</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Neurological Examination -->
+        <section class="section">
+          <div class="section-header">
+            <span style="font-size: 22px;">🧠</span>
+            <h2>Latest Neurological Examination</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div style="padding: 16px; background: #f0fdfa; border-radius: 10px; border-left: 4px solid #14b8a6;">
+              <div style="font-size: 12px; font-weight: 600; color: #0f766e; margin-bottom: 8px; text-transform: uppercase;">Consciousness</div>
+              <div style="font-size: 14px;">Alert and oriented x3</div>
+            </div>
+            <div style="padding: 16px; background: #f0fdfa; border-radius: 10px; border-left: 4px solid #14b8a6;">
+              <div style="font-size: 12px; font-weight: 600; color: #0f766e; margin-bottom: 8px; text-transform: uppercase;">Motor Function</div>
+              <div style="font-size: 14px;">Bradykinesia present, cogwheel rigidity bilateral</div>
+            </div>
+            <div style="padding: 16px; background: #f0fdfa; border-radius: 10px; border-left: 4px solid #14b8a6;">
+              <div style="font-size: 12px; font-weight: 600; color: #0f766e; margin-bottom: 8px; text-transform: uppercase;">Tremor</div>
+              <div style="font-size: 14px;">Resting tremor 3+ bilateral hands, worse on left</div>
+            </div>
+            <div style="padding: 16px; background: #f0fdfa; border-radius: 10px; border-left: 4px solid #14b8a6;">
+              <div style="font-size: 12px; font-weight: 600; color: #0f766e; margin-bottom: 8px; text-transform: uppercase;">MOCA Score</div>
+              <div style="font-size: 14px;">24/30 (mild impairment)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Care Team -->
+        <section class="section">
+          <div class="section-header">
+            <span style="font-size: 22px;">👥</span>
+            <h2>Multidisciplinary Care Team</h2>
+          </div>
+          <div class="team-grid">
+            <div class="team-card">
+              <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Dr. Sarah Williams</div>
+              <div style="font-size: 14px; font-weight: 600; color: #0f766e; margin-bottom: 4px;">Neurologist</div>
+              <div style="font-size: 12px; color: #6b7280;">Movement Disorders</div>
+            </div>
+            <div class="team-card">
+              <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Dr. James Park</div>
+              <div style="font-size: 14px; font-weight: 600; color: #0f766e; margin-bottom: 4px;">Geriatrician</div>
+              <div style="font-size: 12px; color: #6b7280;">Primary Care</div>
+            </div>
+            <div class="team-card">
+              <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">PT Rebecca Martinez</div>
+              <div style="font-size: 14px; font-weight: 600; color: #0f766e; margin-bottom: 4px;">Physical Therapist</div>
+              <div style="font-size: 12px; color: #6b7280;">Neuro Rehab</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Agent Container (where agent appears) -->
+  <div id="agentContainer"></div>
+
+  <!-- ============================================
+       🎯 INTEGRATION POINT #3: ADD THIS JAVASCRIPT
+       (Add to bottom of YOUR EMR's HTML, before </body>)
+       ============================================ -->
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Simplified Agent Component (for demo)
+    const ChronicCareAgent = ({ onClose }) => {
+      const [patients] = useState([
+        { id: "PT-001", name: "Sarah Mitchell", age: 67, conditions: ["Type 2 Diabetes"] },
+        { id: "PT-002", name: "James Chen", age: 72, conditions: ["CHF"] },
+        { id: "NEURO-001", name: "Michael Thompson", age: 78, conditions: ["Parkinson's Disease"] }
+      ]);
+      const [selectedId, setSelectedId] = useState("NEURO-001");
+      const [analysisType, setAnalysisType] = useState(null);
+      const [result, setResult] = useState(null);
+
+      const analyze = () => {
+        setTimeout(() => {
+          setResult({
+            risk: 'HIGH',
+            concerns: ['Motor symptoms progressing', 'Fall risk increased'],
+            actions: ['Adjust medications', 'Increase PT frequency', 'Home safety assessment']
+          });
+        }, 1500);
+      };
+
+      return (
+        <div style={{ width: '100%', height: '100vh', background: 'white', overflow: 'auto' }}>
+          <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', padding: '24px', color: 'white' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '20px' }}>🤖 AI Chronic Care Agent</h2>
+                <p style={{ margin: '4px 0 0', fontSize: '13px', opacity: 0.9 }}>Intelligent Patient Analysis</p>
+              </div>
+              <button onClick={onClose} style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: 'none',
+                color: 'white',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontWeight: '600'
+              }}>✕ Close</button>
+            </div>
+          </div>
+          
+          <div style={{ padding: '24px' }}>
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '8px' }}>Select Patient:</label>
+            <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} style={{
+              width: '100%',
+              padding: '14px',
+              border: '2px solid #e1e8ed',
+              borderRadius: '8px',
+              fontSize: '14px',
+              marginBottom: '24px'
+            }}>
+              {patients.map(p => (
+                <option key={p.id} value={p.id}>{p.name} ({p.age}y) - {p.conditions[0]}</option>
+              ))}
+            </select>
+
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '12px' }}>Analysis Type:</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '24px' }}>
+              {['glucose', 'blood_pressure', 'respiratory', 'cardiac', 'comprehensive'].map(type => (
+                <button key={type} onClick={() => setAnalysisType(type)} style={{
+                  padding: '14px',
+                  background: analysisType === type ? '#667eea' : 'white',
+                  color: analysisType === type ? 'white' : '#333',
+                  border: '2px solid #667eea',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '600'
+                }}>
+                  {type.replace('_', ' ').toUpperCase()}
+                </button>
+              ))}
+            </div>
+
+            {analysisType && (
+              <button onClick={analyze} style={{
+                width: '100%',
+                padding: '16px',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                marginBottom: '24px'
+              }}>
+                🤖 Analyze with AI
+              </button>
+            )}
+
+            {result && (
+              <div style={{
+                background: '#fff8e1',
+                border: '2px solid #ffc107',
+                borderRadius: '12px',
+                padding: '20px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                  <span style={{
+                    padding: '8px 16px',
+                    background: '#ffc107',
+                    color: 'white',
+                    borderRadius: '8px',
+                    fontWeight: '700'
+                  }}>{result.risk} RISK</span>
+                  <h3 style={{ margin: 0 }}>Analysis Results</h3>
+                </div>
+                <div style={{ fontSize: '14px', lineHeight: '1.7' }}>
+                  <strong>Concerns:</strong>
+                  <ul style={{ margin: '8px 0 0 20px' }}>
+                    {result.concerns.map((c, i) => <li key={i}>{c}</li>)}
+                  </ul>
+                  <div style={{ marginTop: '12px' }}>
+                    <strong>Recommended Actions:</strong>
+                    <ol style={{ margin: '8px 0 0 20px' }}>
+                      {result.actions.map((a, i) => <li key={i}>{a}</li>)}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // Launch function - THIS IS WHAT RUNS WHEN ICON IS CLICKED
+    function launchAIAgent() {
+      const container = document.getElementById('agentContainer');
+      
+      // Create overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'agent-overlay';
+      
+      // Create panel div
+      const panel = document.createElement('div');
+      panel.className = 'agent-panel';
+      panel.id = 'agentPanel';
+      
+      overlay.appendChild(panel);
+      container.appendChild(overlay);
+      
+      // Render React agent
+      const root = ReactDOM.createRoot(panel);
+      root.render(
+        <ChronicCareAgent onClose={() => container.innerHTML = ''} />
+      );
+      
+      // Close on overlay click
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          container.innerHTML = '';
+        }
+      });
+    }
+  </script>
+  <!-- ╚═══════════ END OF AI AGENT JAVASCRIPT ═══════════╝ -->
+  
+</body>
+</html>

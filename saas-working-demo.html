@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Working SaaS Demo</title>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+    }
+
+    .info-banner {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #78350f;
+      padding: 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .emr-header {
+      background: #2563eb;
+      color: white;
+      padding: 24px 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .emr-header h1 {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .emr-content {
+      max-width: 1400px;
+      margin: 32px auto;
+      padding: 0 32px;
+    }
+
+    .patient-card {
+      background: white;
+      border-radius: 14px;
+      padding: 40px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .patient-name {
+      font-size: 36px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .patient-meta {
+      color: #6b7280;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* AI Agent Button - Guaranteed Working */
+    .ai-container {
+      text-align: center;
+    }
+
+    .ai-button {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 4px solid white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .ai-button::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      opacity: 0;
+      z-index: -1;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .ai-button:hover {
+      transform: scale(1.12);
+      box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    .ai-icon {
+      font-size: 44px;
+    }
+
+    .ai-label {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 4px;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #10b981;
+      color: white;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(6px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      width: 800px;
+      max-height: 90vh;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.5);
+      overflow: hidden;
+      animation: zoomIn 0.4s;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 28px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .modal-close:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .modal-body {
+      padding: 32px;
+      max-height: calc(90vh - 140px);
+      overflow-y: auto;
+    }
+
+    .info-box {
+      background: #f9fafb;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .analysis-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .option-btn {
+      padding: 18px;
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      transition: all 0.2s;
+      color: #374151;
+    }
+
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+
+    .option-btn.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+    }
+
+    .analyze-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
+    }
+
+    .analyze-btn:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .results {
+      background: linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%);
+      border: 3px solid #eab308;
+      border-radius: 14px;
+      padding: 28px;
+      margin-top: 24px;
+    }
+
+    .risk-badge {
+      padding: 12px 24px;
+      background: #eab308;
+      color: white;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 19px;
+      display: inline-block;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
+    }
+
+    .risk-badge.critical {
+      background: #dc2626;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      padding: 18px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border-left: 4px solid #2563eb;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      font-size: 18px;
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .alert-value {
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <!-- Info Banner -->
+  <div class="info-banner">
+    🎯 COMPLETE SAAS DEMO: Client's EMR (Blue) + Your Agent (Purple Modal) = Working Integration!
+  </div>
+
+  <!-- Client's EMR -->
+  <header class="emr-header">
+    <h1>🏥 HealthCare Plus EMR</h1>
+    <p>Client's On-Premise Medical Records System</p>
+  </header>
+
+  <div class="emr-content">
+    <div class="patient-card">
+      <div class="patient-header">
+        <div>
+          <h2 class="patient-name">Sarah Mitchell</h2>
+          <div class="patient-meta">
+            <strong>DOB:</strong> 03/15/1957<br/>
+            <strong>Age:</strong> 67 years<br/>
+            <strong>Gender:</strong> Female<br/>
+            <strong>MRN:</strong> EMR-001
+          </div>
+        </div>
+
+        <!-- AI Agent Button -->
+        <div class="ai-container">
+          <button class="ai-button" id="aiButton">
+            <div class="ai-icon">🤖</div>
+          </button>
+          <div class="ai-label">
+            Chronic Care Agent
+            <span class="ai-badge">SAAS</span>
+          </div>
+          <div style="font-size: 12px; color: #718096;">by YourCompany</div>
+        </div>
+      </div>
+
+      <!-- Conditions -->
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 24px;">📋</span> Active Conditions
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Primary</div>
+            <div class="info-value">Type 2 Diabetes</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Secondary</div>
+            <div class="info-value">Hypertension</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Comorbidity</div>
+            <div class="info-value">Obesity</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medications -->
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 24px;">💊</span> Current Medications
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Metformin</div>
+            <div class="info-value">1000mg BID</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Lisinopril</div>
+            <div class="info-value">10mg Daily</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Atorvastatin</div>
+            <div class="info-value">20mg Daily</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vitals -->
+      <div>
+        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 24px;">📊</span> Latest Vitals
+        </h3>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-label">Glucose (Fasting)</div>
+            <div class="info-value alert-value">168 mg/dL ⚠️</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Blood Pressure</div>
+            <div class="info-value alert-value">148/94 mmHg ⚠️</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Weight</div>
+            <div class="info-value">187 lbs</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Heart Rate</div>
+            <div class="info-value">82 bpm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Modal -->
+  <div class="modal" id="agentModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button class="modal-close" id="closeButton">✕ Close</button>
+        <h2 style="font-size: 26px; font-weight: 700; margin-bottom: 8px;">
+          🤖 AI Chronic Care Agent
+        </h2>
+        <p style="font-size: 15px; opacity: 0.95;">
+          SaaS Platform by YourCompany • Enterprise AI Analysis
+        </p>
+      </div>
+
+      <div class="modal-body">
+        <!-- Patient Info -->
+        <div class="info-box">
+          <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">
+            Analyzing: Sarah Mitchell
+          </h3>
+          <div style="font-size: 14px; color: #6b7280; line-height: 1.7;">
+            <div><strong>Age:</strong> 67 years • Female</div>
+            <div><strong>Conditions:</strong> Type 2 Diabetes, Hypertension</div>
+            <div><strong>Data:</strong> 30 days of vitals from EMR database</div>
+          </div>
+        </div>
+
+        <!-- Analysis Selection -->
+        <div style="margin-bottom: 24px;">
+          <label style="display: block; font-weight: 700; margin-bottom: 14px; font-size: 16px; color: #2c3e50;">
+            Select Analysis Type:
+          </label>
+          <div class="analysis-options">
+            <button class="option-btn" data-type="Glucose">🩸 Glucose Trend</button>
+            <button class="option-btn" data-type="Blood Pressure">💓 Blood Pressure</button>
+            <button class="option-btn" data-type="Cardiac">❤️ Cardiac Risk</button>
+            <button class="option-btn" data-type="Comprehensive">📊 Comprehensive</button>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="analyze-btn" id="analyzeBtn" disabled>
+          🤖 Analyze Patient with AI
+        </button>
+
+        <!-- Results Container -->
+        <div id="resultsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div style="
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    max-width: 380px;
+    border: 3px solid #10b981;
+    z-index: 1000;
+  ">
+    <h4 style="margin-bottom: 14px; color: #065f46; font-size: 18px;">
+      ✅ How to Test
+    </h4>
+    <div style="font-size: 14px; line-height: 1.8; color: #374151;">
+      <strong>Steps:</strong><br/>
+      1. Click the animated 🤖 avatar (top-right)<br/>
+      2. Modal opens (YOUR SaaS agent)<br/>
+      3. Click "Glucose Trend" or "Blood Pressure"<br/>
+      4. Click "Analyze Patient with AI"<br/>
+      5. Wait 3 seconds<br/>
+      6. See HIGH RISK results!<br/><br/>
+      <strong style="color: #10b981;">✨ Everything works in this one file!</strong>
+    </div>
+  </div>
+
+  <!-- Pure JavaScript - Guaranteed to Work -->
+  <script>
+    console.log('Script loading...');
+    
+    let selectedAnalysisType = null;
+
+    // Modal controls
+    const modal = document.getElementById('agentModal');
+    const aiButton = document.getElementById('aiButton');
+    const closeButton = document.getElementById('closeButton');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    // Open modal
+    aiButton.addEventListener('click', function() {
+      console.log('AI Button clicked!');
+      modal.classList.add('show');
+    });
+
+    // Close modal
+    closeButton.addEventListener('click', function() {
+      console.log('Close clicked');
+      modal.classList.remove('show');
+      resetAgent();
+    });
+
+    // Close on backdrop click
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.classList.remove('show');
+        resetAgent();
+      }
+    });
+
+    // Analysis type selection
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        // Remove selected from all
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        
+        // Add selected to clicked
+        this.classList.add('selected');
+        selectedAnalysisType = this.getAttribute('data-type');
+        
+        // Enable analyze button
+        analyzeBtn.disabled = false;
+        
+        console.log('Selected:', selectedAnalysisType);
+      });
+    });
+
+    // Analyze button
+    analyzeBtn.addEventListener('click', function() {
+      if (!selectedAnalysisType) return;
+      
+      console.log('Analyzing...', selectedAnalysisType);
+      
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = '🔄 AI Analysis in Progress...';
+      
+      // Simulate AI analysis (YOUR proprietary service)
+      setTimeout(function() {
+        showResults(selectedAnalysisType);
+        analyzeBtn.textContent = '✅ Analysis Complete';
+      }, 3000);
+    });
+
+    function showResults(analysisType) {
+      const isGlucose = analysisType.includes('Glucose');
+      const value = isGlucose ? 168 : 148;
+      const baseline = isGlucose ? 145 : 135;
+      const change = ((value - baseline) / baseline * 100).toFixed(1);
+
+      resultsContainer.innerHTML = `
+        <div class="results">
+          <div class="risk-badge ${parseFloat(change) > 15 ? 'critical' : ''}">
+            HIGH RISK DETECTED
+          </div>
+
+          <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 20px;">
+            AI Analysis Results
+          </h3>
+
+          <div style="fontSize: 15px; line-height: 1.8; color: #1f2937;">
+            <!-- Status -->
+            <div style="background: white; padding: 18px; border-radius: 10px; margin-bottom: 18px;">
+              <strong>📊 Current Status:</strong><br/>
+              ${analysisType}: <strong>${value}</strong> (Baseline: ${baseline})<br/>
+              Change: <strong style="color: #dc2626;">+${change}%</strong> above baseline
+            </div>
+
+            <!-- Concerns -->
+            <div style="margin-bottom: 18px;">
+              <strong style="font-size: 17px;">⚠️ Clinical Concerns:</strong>
+              <ul style="margin: 12px 0 0 24px; line-height: 2;">
+                <li>${analysisType} readings consistently elevated above target</li>
+                <li>Sustained increase observed over 14-day period</li>
+                <li>Current medication regimen may need adjustment</li>
+              </ul>
+            </div>
+
+            <!-- Recommendations -->
+            <div style="margin-bottom: 18px;">
+              <strong style="font-size: 17px;">💊 Recommended Actions:</strong>
+              <ol style="margin: 12px 0 0 24px; line-height: 2;">
+                <li>Schedule urgent follow-up within 48 hours</li>
+                <li>Review medication compliance and dosing</li>
+                <li>Initiate daily self-monitoring protocol</li>
+                <li>Dietary counseling referral</li>
+                <li>Reassess in 1 week post-intervention</li>
+              </ol>
+            </div>
+
+            <!-- Urgency -->
+            <div style="background: white; padding: 18px; border-radius: 10px; font-weight: 700; color: #dc2626; border: 2px solid #fca5a5; margin-bottom: 18px;">
+              ⏱️ <strong>Urgency:</strong> Contact patient within 48 hours
+            </div>
+
+            <!-- SaaS Branding -->
+            <div style="background: white; padding: 18px; border-radius: 10px; border: 2px solid #667eea; font-size: 13px; color: #6b7280;">
+              <strong style="color: #667eea;">🔒 SaaS Service Notice:</strong><br/>
+              This analysis was performed by YourCompany AI Platform.<br/>
+              <span style="font-size: 12px;">Client: HealthCare Plus • Subscription: Active</span>
+            </div>
+          </div>
+
+          <!-- New Analysis Button -->
+          <button 
+            onclick="resetAgent()"
+            style="
+              margin-top: 20px;
+              padding: 14px 28px;
+              background: white;
+              border: 2px solid #667eea;
+              color: #667eea;
+              border-radius: 10px;
+              cursor: pointer;
+              font-weight: 700;
+              font-size: 15px;
+            ">
+            ← Run New Analysis
+          </button>
+        </div>
+      `;
+    }
+
+    function resetAgent() {
+      resultsContainer.innerHTML = '';
+      document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      selectedAnalysisType = null;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = '🤖 Analyze Patient with AI';
+    }
+
+    console.log('Script loaded successfully!');
+  </script>
+</body>
+</html>

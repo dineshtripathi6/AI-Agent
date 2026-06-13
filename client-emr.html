@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client EMR - With SaaS Agent Integration</title>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f7fa;
+    }
+
+    .emr-header {
+      background: #2563eb;
+      color: white;
+      padding: 20px 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .emr-header h1 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .emr-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .emr-content {
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 0 32px;
+    }
+
+    .patient-card {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .patient-name {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .patient-meta {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    /* ════════════════════════════════════════════════════
+       🎯 SAAS AGENT INTEGRATION CODE (What client adds)
+       ════════════════════════════════════════════════════ */
+    
+    .ai-agent-trigger {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 4px solid white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+      transition: all 0.3s;
+      position: relative;
+      animation: gentlePulse 3s infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35); }
+      50% { box-shadow: 0 8px 28px rgba(102, 126, 234, 0.5); }
+    }
+
+    .ai-agent-trigger:hover {
+      transform: scale(1.1);
+    }
+
+    .ai-agent-icon {
+      font-size: 36px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.2));
+    }
+
+    .ai-agent-info {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .ai-agent-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 4px;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      background: #10b981;
+      color: white;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .agent-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 99999;
+      display: none;
+    }
+
+    .agent-overlay.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .agent-iframe {
+      width: 800px;
+      height: 90vh;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: zoomIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .info-item {
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border-left: 4px solid #2563eb;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 16px;
+      color: #111827;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Client's EMR Interface -->
+  <header class="emr-header">
+    <h1>🏥 HealthCare Plus EMR</h1>
+    <p>Client's On-Premise Medical Records System</p>
+  </header>
+
+  <div class="emr-content">
+    <div class="patient-card">
+      <div class="patient-header">
+        <div>
+          <h2 class="patient-name">Sarah Mitchell</h2>
+          <p class="patient-meta">
+            DOB: 03/15/1957 • Age: 67y • Female • MRN: P-12345
+          </p>
+        </div>
+
+        <!-- ════════════════════════════════════════════
+             🎯 SAAS INTEGRATION (Client adds this)
+             ════════════════════════════════════════════ -->
+        <div style="text-align: center;">
+          <button class="ai-agent-trigger" onclick="openSaaSAgent()" title="Launch Chronic Care Agent">
+            <div class="ai-agent-icon">🤖</div>
+          </button>
+          <div class="ai-agent-info">
+            <div class="ai-agent-label">
+              Chronic Care Agent
+              <span class="ai-badge">SaaS</span>
+            </div>
+            <div style="font-size: 11px; color: #718096;">
+              by YourCompany
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Data -->
+      <div class="section">
+        <h3 class="section-title">
+          <span>📋</span> Active Conditions
+        </h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">PRIMARY DIAGNOSIS</div>
+            <div class="info-value">Type 2 Diabetes</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">SECONDARY</div>
+            <div class="info-value">Hypertension</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">COMORBIDITY</div>
+            <div class="info-value">Obesity (BMI 32)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-title">
+          <span>💊</span> Current Medications
+        </h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">METFORMIN</div>
+            <div class="info-value">1000mg BID</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">LISINOPRIL</div>
+            <div class="info-value">10mg Daily</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">ATORVASTATIN</div>
+            <div class="info-value">20mg Daily</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-title">
+          <span>📊</span> Latest Vitals
+        </h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">GLUCOSE (FASTING)</div>
+            <div class="info-value" style="color: #dc2626;">168 mg/dL ↑</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">BLOOD PRESSURE</div>
+            <div class="info-value" style="color: #ea580c;">145/92 mmHg ↑</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">WEIGHT</div>
+            <div class="info-value">187 lbs</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">LAST VISIT</div>
+            <div class="info-value">06/10/2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integration Info -->
+      <div style="
+        margin-top: 32px;
+        padding: 24px;
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-radius: 12px;
+        border: 2px solid #10b981;
+      ">
+        <h4 style="color: #065f46; margin-bottom: 12px; font-size: 16px;">
+          ✅ SaaS Integration Complete
+        </h4>
+        <div style="font-size: 14px; color: #047857; line-height: 1.7;">
+          • This is the <strong>CLIENT's EMR</strong> (on-premise)<br/>
+          • AI agent added with <strong>~15 lines of code</strong><br/>
+          • Agent is <strong>YOUR SaaS service</strong> (you host it)<br/>
+          • Client pays <strong>$99/provider/month</strong><br/>
+          • You keep <strong>all code and IP</strong><br/>
+          • <strong>Click the AI avatar above to see it work!</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Overlay (SaaS Service Opens Here) -->
+  <div class="agent-overlay" id="agentOverlay">
+    <iframe 
+      id="agentIframe"
+      class="agent-iframe"
+      src=""
+      style="display: none;"
+    ></iframe>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       SAAS INTEGRATION CODE (Client adds this)
+       ════════════════════════════════════════════ -->
+  
+  <script>
+    // Function to launch YOUR SaaS agent
+    function openSaaSAgent() {
+      const overlay = document.getElementById('agentOverlay');
+      const iframe = document.getElementById('agentIframe');
+      
+      // Point to YOUR hosted agent (in production: agent.yourcompany.com)
+      // For demo: use local file
+      iframe.src = 'agent-app.html?apiKey=client_abc123&patient=P-12345';
+      iframe.style.display = 'block';
+      
+      overlay.classList.add('active');
+      
+      // Close on overlay click
+      overlay.onclick = function(e) {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+          iframe.style.display = 'none';
+          iframe.src = '';
+        }
+      };
+    }
+  </script>
+</body>
+</html>

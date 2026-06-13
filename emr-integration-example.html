@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMR Integration Example - Chronic Care Agent</title>
+  
+  <!-- React and dependencies -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; }
+    
+    /* Mock EMR Interface */
+    .emr-header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .emr-nav {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .emr-nav-item {
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    
+    .emr-nav-item:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .emr-content {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+    
+    .emr-sidebar {
+      width: 250px;
+      background: white;
+      border-right: 1px solid #ddd;
+      padding: 20px;
+    }
+    
+    .emr-main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    
+    .patient-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .patient-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    
+    /* Chronic Care Agent Launch Button */
+    .agent-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .agent-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .agent-button:active {
+      transform: translateY(0);
+    }
+    
+    .section {
+      margin-bottom: 25px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    
+    .info-item {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+    }
+    
+    .info-label {
+      font-size: 12px;
+      color: #7f8c8d;
+      margin-bottom: 4px;
+    }
+    
+    .info-value {
+      font-size: 14px;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+    
+    .vitals-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .vitals-list li {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .vital-name {
+      font-size: 14px;
+      color: #2c3e50;
+    }
+    
+    .vital-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+    }
+    
+    /* Agent overlay */
+    .agent-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9999;
+      display: none;
+    }
+    
+    .agent-overlay.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Mock EMR Interface -->
+  <div class="emr-header">
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <h1 style="font-size: 20px;">🏥 Family Practice EMR</h1>
+    </div>
+    <div class="emr-nav">
+      <a href="#" class="emr-nav-item">Dashboard</a>
+      <a href="#" class="emr-nav-item">Patients</a>
+      <a href="#" class="emr-nav-item">Schedule</a>
+      <a href="#" class="emr-nav-item">Reports</a>
+    </div>
+  </div>
+
+  <div class="emr-content">
+    <!-- Sidebar -->
+    <div class="emr-sidebar">
+      <h3 style="margin-bottom: 15px; font-size: 16px; color: #2c3e50;">Patient Navigation</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Demographics</a>
+        </li>
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Visits</a>
+        </li>
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Medications</a>
+        </li>
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Lab Results</a>
+        </li>
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Vitals</a>
+        </li>
+        <li style="margin-bottom: 10px;">
+          <a href="#" style="color: #667eea; text-decoration: none; font-size: 14px;">Documents</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="emr-main">
+      <!-- Patient Chart -->
+      <div class="patient-card">
+        <div class="patient-header">
+          <div>
+            <div class="patient-name">Sarah Mitchell</div>
+            <div style="color: #7f8c8d; font-size: 14px; margin-top: 4px;">
+              DOB: 03/15/1957 • Age: 67y • Female • MRN: PT-001
+            </div>
+          </div>
+          
+          <!-- CHRONIC CARE AGENT BUTTON - THIS IS WHAT YOU ADD TO YOUR EMR -->
+          <button class="agent-button" id="launchAgentBtn">
+            <span style="font-size: 18px;">🏥</span>
+            <span>Chronic Care Agent</span>
+          </button>
+        </div>
+
+        <!-- Patient Information Sections -->
+        <div class="section">
+          <div class="section-title">
+            📋 Active Conditions
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <span style="background: #fff3cd; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">Type 2 Diabetes</span>
+            <span style="background: #f8d7da; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">Hypertension</span>
+            <span style="background: #d1ecf1; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">Obesity</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            💊 Current Medications
+          </div>
+          <ul class="vitals-list">
+            <li>
+              <span class="vital-name">Metformin</span>
+              <span class="vital-value">1000mg BID</span>
+            </li>
+            <li>
+              <span class="vital-name">Lisinopril</span>
+              <span class="vital-value">10mg Daily</span>
+            </li>
+            <li>
+              <span class="vital-name">Atorvastatin</span>
+              <span class="vital-value">20mg Daily</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            📊 Recent Vitals (Last Visit: 06/10/2026)
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Blood Pressure</div>
+              <div class="info-value">142/88 mmHg</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Glucose (Fasting)</div>
+              <div class="info-value">165 mg/dL</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Heart Rate</div>
+              <div class="info-value">78 bpm</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Weight</div>
+              <div class="info-value">185 lbs</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            👥 Care Team
+          </div>
+          <ul class="vitals-list">
+            <li>
+              <span class="vital-name">Dr. Johnson</span>
+              <span style="font-size: 13px; color: #7f8c8d;">Primary Care</span>
+            </li>
+            <li>
+              <span class="vital-name">Nurse Martinez</span>
+              <span style="font-size: 13px; color: #7f8c8d;">Care Coordinator</span>
+            </li>
+            <li>
+              <span class="vital-name">Dietitian Lee</span>
+              <span style="font-size: 13px; color: #7f8c8d;">Nutrition</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div class="patient-card">
+        <h3 style="color: #667eea; margin-bottom: 15px;">📖 Integration Instructions</h3>
+        <div style="font-size: 14px; line-height: 1.8; color: #2c3e50;">
+          <p style="margin-bottom: 15px;">
+            <strong>What you're seeing:</strong> This is a mock EMR patient chart with the Chronic Care Agent button integrated in the top-right corner.
+          </p>
+          
+          <p style="margin-bottom: 15px;">
+            <strong>To add to your EMR:</strong>
+          </p>
+          <ol style="margin-left: 20px; margin-bottom: 15px;">
+            <li style="margin-bottom: 8px;">Add the agent button to your patient chart view</li>
+            <li style="margin-bottom: 8px;">When clicked, it opens the agent in a sidebar/modal</li>
+            <li style="margin-bottom: 8px;">Agent connects to your EMR's FHIR API</li>
+            <li style="margin-bottom: 8px;">User selects patient and analysis type</li>
+            <li style="margin-bottom: 8px;">AI analyzes real patient data and generates insights</li>
+          </ol>
+
+          <div style="background: #e8f5e9; padding: 15px; border-radius: 6px; border-left: 4px solid #4caf50;">
+            <strong style="color: #2e7d32;">✅ Try it now:</strong> Click the "🏥 Chronic Care Agent" button above to see how it works!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Overlay (where the agent appears) -->
+  <div class="agent-overlay" id="agentOverlay">
+    <div id="agentContainer"></div>
+  </div>
+
+  <!-- Agent Component -->
+  <script type="text/babel" src="chronic-care-agent-embed.jsx"></script>
+
+  <!-- Integration Script -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    // This is what you add to your EMR
+    function EMRIntegration() {
+      const [showAgent, setShowAgent] = useState(false);
+
+      // Your EMR configuration
+      const EMR_CONFIG = {
+        fhirBaseUrl: 'https://your-emr.com/fhir',  // Your FHIR endpoint
+        authToken: 'your-oauth-token-here',         // From your EMR's auth system
+        currentPatientId: 'PT-001'                  // Current patient in EMR context
+      };
+
+      const openAgent = () => {
+        setShowAgent(true);
+        document.getElementById('agentOverlay').classList.add('active');
+      };
+
+      const closeAgent = () => {
+        setShowAgent(false);
+        document.getElementById('agentOverlay').classList.remove('active');
+      };
+
+      return (
+        <>
+          {showAgent && (
+            <ChronicCareAgentEmbed
+              fhirBaseUrl={EMR_CONFIG.fhirBaseUrl}
+              authToken={EMR_CONFIG.authToken}
+              patientId={EMR_CONFIG.currentPatientId}
+              onClose={closeAgent}
+            />
+          )}
+        </>
+      );
+    }
+
+    // Simple JS launcher (no React needed in your EMR)
+    document.getElementById('launchAgentBtn').addEventListener('click', function() {
+      document.getElementById('agentOverlay').classList.add('active');
+      
+      // Render the React agent
+      const root = ReactDOM.createRoot(document.getElementById('agentContainer'));
+      root.render(
+        <ChronicCareAgentEmbed
+          fhirBaseUrl="https://your-emr.com/fhir"
+          authToken="demo-token"
+          onClose={() => {
+            document.getElementById('agentOverlay').classList.remove('active');
+          }}
+        />
+      );
+    });
+
+    // Close on overlay click
+    document.getElementById('agentOverlay').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
